@@ -1,4 +1,8 @@
-import { DEFAULT_GOOGLE_SCRIPT_URL, STORAGE_KEYS } from '../config';
+import {
+  DEFAULT_GOOGLE_SCRIPT_URL,
+  PLACEHOLDER_GOOGLE_SCRIPT_URL,
+  STORAGE_KEYS,
+} from '../config';
 import type { UmkmRecord } from '../types';
 
 function readJsonArray<T>(key: string): T[] {
@@ -38,8 +42,11 @@ export function saveSyncedRecords(records: UmkmRecord[]): void {
 
 export function loadScriptUrl(): string {
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
-    return saved && saved.trim() ? saved.trim() : DEFAULT_GOOGLE_SCRIPT_URL;
+    const saved = window.localStorage.getItem(STORAGE_KEYS.SCRIPT_URL)?.trim();
+    if (saved && saved !== PLACEHOLDER_GOOGLE_SCRIPT_URL) {
+      return saved;
+    }
+    return DEFAULT_GOOGLE_SCRIPT_URL;
   } catch {
     return DEFAULT_GOOGLE_SCRIPT_URL;
   }

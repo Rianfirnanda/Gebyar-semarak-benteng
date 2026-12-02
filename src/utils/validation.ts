@@ -1,7 +1,7 @@
 import {
-  DEFAULT_GOOGLE_SCRIPT_URL,
   MAX_TAHUN_USAHA,
   MIN_TAHUN_USAHA,
+  PLACEHOLDER_GOOGLE_SCRIPT_URL,
 } from '../config';
 import type { UmkmFormErrors, UmkmFormValues } from '../types';
 
@@ -158,7 +158,7 @@ export function maskNik(nik: string): string {
 
 export function isValidScriptUrl(url: string): boolean {
   const trimmed = (url || '').trim();
-  if (!trimmed || trimmed === DEFAULT_GOOGLE_SCRIPT_URL) {
+  if (!trimmed || trimmed === PLACEHOLDER_GOOGLE_SCRIPT_URL) {
     return false;
   }
   try {

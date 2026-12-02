@@ -12111,7 +12111,7 @@ var X = createLucideIcon("x", [["path", {
 }]]);
 // src/config.ts
 var import_client = require_client();
-var DEFAULT_GOOGLE_SCRIPT_URL = "MASUKKAN_URL_WEB_APP_APPS_SCRIPT_DISINI";
+var DEFAULT_GOOGLE_SCRIPT_URL = ("".trim(), "https://script.google.com/macros/s/AKfycbxTDFWHUu9hW3B_s07KxHvqggOAQa8ZBUfmo-XWAN4aYZW8EwI78-LeklQTFXIe9th_PA/exec");
 var STORAGE_KEYS = {
 	PENDING_QUEUE: "umkm_pending_queue",
 	SYNCED_RECORDS: "umkm_synced_records",
@@ -12144,30 +12144,55 @@ var MIN_TAHUN_USAHA = 1950;
 var MAX_TAHUN_USAHA = 2026;
 var REQUEST_TIMEOUT_MS = 1e4;
 var GOOGLE_APPS_SCRIPT_SNIPPET = `function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var data = JSON.parse(e.postData.contents);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
 
-  if (sheet.getLastRow() === 0) {
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        'Client ID', 'Waktu Input', 'Nama Responden', 'Nama Pelaku Usaha',
+        'Jenis Usaha', 'Tahun Mulai Usaha', 'Asal Domisili', 'No HP / WA', 'NIK'
+      ]);
+    }
+
+    // Cegah duplikasi jika sinkronisasi ulang terjadi saat sinyal tidak stabil
+    var clientId = String(data.clientId || '');
+    if (clientId && sheet.getLastRow() > 1) {
+      var existingIds = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+      for (var i = 0; i < existingIds.length; i++) {
+        if (String(existingIds[i][0]) === clientId) {
+          return ContentService
+            .createTextOutput(JSON.stringify({ status: 'duplicate_ignored' }))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+    }
+
     sheet.appendRow([
-      'Client ID', 'Waktu Input', 'Nama Responden', 'Nama Pelaku Usaha',
-      'Jenis Usaha', 'Tahun Mulai Usaha', 'Asal Domisili', 'No HP / WA', 'NIK'
+      clientId,
+      data.waktuInput || new Date().toISOString(),
+      data.namaResponden || '',
+      data.namaPelakuUsaha || '',
+      data.jenisUsaha || '',
+      data.tahunMulaiUsaha || '',
+      data.asalDomisili || '',
+      "'" + (data.noHp || ''),
+      "'" + (data.nik || '')
     ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
   }
+}
 
-  sheet.appendRow([
-    data.clientId || '',
-    data.waktuInput || new Date().toISOString(),
-    data.namaResponden || '',
-    data.namaPelakuUsaha || '',
-    data.jenisUsaha || '',
-    data.tahunMulaiUsaha || '',
-    data.asalDomisili || '',
-    "'" + (data.noHp || ''),
-    "'" + (data.nik || '')
-  ]);
-
+function doGet() {
   return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok' }))
+    .createTextOutput(JSON.stringify({ status: 'ready', app: 'UMKM Benteng' }))
     .setMimeType(ContentService.MimeType.JSON);
 }`;
 // node_modules/react/cjs/react-jsx-runtime.production.js
@@ -13349,12 +13374,12 @@ var SettingsModal = ({ isOpen, scriptUrl, isSwActive, isNativeApp, isOnline, isI
 	const handleSave = (e) => {
 		e.preventDefault();
 		const trimmed = urlInput.trim();
-		if (trimmed && trimmed !== "MASUKKAN_URL_WEB_APP_APPS_SCRIPT_DISINI" && !isValidScriptUrl(trimmed)) {
+		if (trimmed && trimmed !== "https://script.google.com/macros/s/AKfycbxTDFWHUu9hW3B_s07KxHvqggOAQa8ZBUfmo-XWAN4aYZW8EwI78-LeklQTFXIe9th_PA/exec" && !isValidScriptUrl(trimmed)) {
 			setUrlError("Format URL tidak valid. Pastikan diawali dengan https:// (URL Web App Apps Script).");
 			return;
 		}
 		setUrlError(null);
-		onSaveScriptUrl(trimmed || "MASUKKAN_URL_WEB_APP_APPS_SCRIPT_DISINI");
+		onSaveScriptUrl(trimmed || "https://script.google.com/macros/s/AKfycbxTDFWHUu9hW3B_s07KxHvqggOAQa8ZBUfmo-XWAN4aYZW8EwI78-LeklQTFXIe9th_PA/exec");
 	};
 	const handleReset = () => {
 		setUrlInput(DEFAULT_GOOGLE_SCRIPT_URL);
@@ -13560,7 +13585,7 @@ var SettingsModal = ({ isOpen, scriptUrl, isSwActive, isNativeApp, isOnline, isI
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
 								className: "p-3 rounded-xl bg-slate-900 text-slate-100 text-[11px] leading-relaxed overflow-x-auto font-mono",
-								children: "function doPost(e) {\n  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();\n  var data = JSON.parse(e.postData.contents);\n\n  if (sheet.getLastRow() === 0) {\n    sheet.appendRow([\n      'Client ID', 'Waktu Input', 'Nama Responden', 'Nama Pelaku Usaha',\n      'Jenis Usaha', 'Tahun Mulai Usaha', 'Asal Domisili', 'No HP / WA', 'NIK'\n    ]);\n  }\n\n  sheet.appendRow([\n    data.clientId || '',\n    data.waktuInput || new Date().toISOString(),\n    data.namaResponden || '',\n    data.namaPelakuUsaha || '',\n    data.jenisUsaha || '',\n    data.tahunMulaiUsaha || '',\n    data.asalDomisili || '',\n    \"'\" + (data.noHp || ''),\n    \"'\" + (data.nik || '')\n  ]);\n\n  return ContentService\n    .createTextOutput(JSON.stringify({ status: 'ok' }))\n    .setMimeType(ContentService.MimeType.JSON);\n}"
+								children: "function doPost(e) {\n  var lock = LockService.getScriptLock();\n  lock.waitLock(10000);\n  try {\n    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();\n    var data = JSON.parse(e.postData.contents);\n\n    if (sheet.getLastRow() === 0) {\n      sheet.appendRow([\n        'Client ID', 'Waktu Input', 'Nama Responden', 'Nama Pelaku Usaha',\n        'Jenis Usaha', 'Tahun Mulai Usaha', 'Asal Domisili', 'No HP / WA', 'NIK'\n      ]);\n    }\n\n    // Cegah duplikasi jika sinkronisasi ulang terjadi saat sinyal tidak stabil\n    var clientId = String(data.clientId || '');\n    if (clientId && sheet.getLastRow() > 1) {\n      var existingIds = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();\n      for (var i = 0; i < existingIds.length; i++) {\n        if (String(existingIds[i][0]) === clientId) {\n          return ContentService\n            .createTextOutput(JSON.stringify({ status: 'duplicate_ignored' }))\n            .setMimeType(ContentService.MimeType.JSON);\n        }\n      }\n    }\n\n    sheet.appendRow([\n      clientId,\n      data.waktuInput || new Date().toISOString(),\n      data.namaResponden || '',\n      data.namaPelakuUsaha || '',\n      data.jenisUsaha || '',\n      data.tahunMulaiUsaha || '',\n      data.asalDomisili || '',\n      \"'\" + (data.noHp || ''),\n      \"'\" + (data.nik || '')\n    ]);\n\n    return ContentService\n      .createTextOutput(JSON.stringify({ status: 'ok' }))\n      .setMimeType(ContentService.MimeType.JSON);\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction doGet() {\n  return ContentService\n    .createTextOutput(JSON.stringify({ status: 'ready', app: 'UMKM Benteng' }))\n    .setMimeType(ContentService.MimeType.JSON);\n}"
 							})]
 						})]
 					})
@@ -14353,8 +14378,9 @@ function saveSyncedRecords(records) {
 }
 function loadScriptUrl() {
 	try {
-		const saved = window.localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
-		return saved && saved.trim() ? saved.trim() : DEFAULT_GOOGLE_SCRIPT_URL;
+		const saved = window.localStorage.getItem(STORAGE_KEYS.SCRIPT_URL)?.trim();
+		if (saved && saved !== "MASUKKAN_URL_WEB_APP_APPS_SCRIPT_DISINI") return saved;
+		return DEFAULT_GOOGLE_SCRIPT_URL;
 	} catch {
 		return DEFAULT_GOOGLE_SCRIPT_URL;
 	}

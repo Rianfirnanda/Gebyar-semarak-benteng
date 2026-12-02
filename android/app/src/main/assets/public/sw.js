@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   '/apple-touch-icon.png',
 ];
 
-const BUILD_ASSETS = ["/assets/index-CcuZu3Gs.css","/assets/index-DSu9g_LL.js"];
+const BUILD_ASSETS = ["/assets/index-BryDhj72.js","/assets/index-CcuZu3Gs.css"];
 
 const PRECACHE_URLS = Array.from(new Set([...CORE_ASSETS, ...BUILD_ASSETS]));
 

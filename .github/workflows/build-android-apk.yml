@@ -28,6 +28,8 @@ jobs:
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Build web assets & sync Capacitor Android
+        env:
+          VITE_GOOGLE_SCRIPT_URL: ${{ secrets.VITE_GOOGLE_SCRIPT_URL || vars.VITE_GOOGLE_SCRIPT_URL }}
         run: npm run mobile:sync
 
       - name: Accept Android SDK licenses
