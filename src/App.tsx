@@ -48,7 +48,7 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
 
   const isOnline = useOnlineStatus();
-  const { isSwActive } = useServiceWorkerReadiness();
+  const { isSwActive, isNativeApp } = useServiceWorkerReadiness();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
   // Refs to ensure auto-sync always operates on the freshest queue & prevents concurrent runs
@@ -507,6 +507,7 @@ export default function App() {
         isOpen={isSettingsOpen}
         scriptUrl={scriptUrl}
         isSwActive={isSwActive}
+        isNativeApp={isNativeApp}
         isOnline={isOnline}
         isInstallable={isInstallable}
         isInstalled={isInstalled}

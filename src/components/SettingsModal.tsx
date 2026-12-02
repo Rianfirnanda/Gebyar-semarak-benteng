@@ -24,6 +24,7 @@ interface SettingsModalProps {
   isOpen: boolean;
   scriptUrl: string;
   isSwActive: boolean;
+  isNativeApp: boolean;
   isOnline: boolean;
   isInstallable: boolean;
   isInstalled: boolean;
@@ -37,6 +38,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   scriptUrl,
   isSwActive,
+  isNativeApp,
   isOnline,
   isInstallable,
   isInstalled,
@@ -130,7 +132,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* 1. Kesiapan Blankspot Indicator */}
           <div className="space-y-2.5">
             <h3 className="text-sm font-bold text-[#0F172A]">
-              Kesiapan Blankspot (Service Worker)
+              Kesiapan Blankspot ({isNativeApp ? 'Aplikasi Mobile' : 'Service Worker'})
             </h3>
             {isSwActive ? (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
@@ -140,8 +142,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     Siap digunakan di area blankspot
                   </p>
                   <p className="mt-0.5 text-xs text-emerald-800 leading-relaxed">
-                    Aset aplikasi telah tersimpan di cache perangkat. Aplikasi tetap dapat
-                    dibuka, di-refresh, dan digunakan penuh saat Mode Pesawat.
+                    {isNativeApp
+                      ? 'Seluruh aset aplikasi tertanam langsung di dalam aplikasi mobile Android. Dapat dibuka dan digunakan penuh tanpa sinyal.'
+                      : 'Aset aplikasi telah tersimpan di cache perangkat. Aplikasi tetap dapat dibuka, di-refresh, dan digunakan penuh saat Mode Pesawat.'}
                   </p>
                 </div>
               </div>

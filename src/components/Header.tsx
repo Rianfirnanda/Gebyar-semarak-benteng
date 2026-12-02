@@ -118,16 +118,17 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* Install PWA quick action on tablet/desktop when prompt available */}
+            {/* Install PWA quick action when prompt available or on iOS */}
             {!isInstalled && (isInstallable || isIOS) && (
               <button
                 type="button"
                 onClick={onInstallClick}
-                className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold text-[#C8102E] bg-red-50 hover:bg-red-100 border border-red-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold text-[#C8102E] bg-red-50 hover:bg-red-100 border border-red-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 title="Pasang aplikasi ke layar utama HP untuk penggunaan mode blankspot"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" />
-                <span>Pasang di HP</span>
+                <span className="hidden sm:inline">Pasang di HP</span>
+                <span className="sm:hidden">Pasang</span>
               </button>
             )}
 

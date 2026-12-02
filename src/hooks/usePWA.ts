@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+export function isNativeMobileApp(): boolean {
+  try {
+    return Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
 }
 
 export function useOnlineStatus(): boolean {
@@ -27,17 +36,27 @@ export function useOnlineStatus(): boolean {
 }
 
 export function useServiceWorkerReadiness() {
+  const nativeApp = isNativeMobileApp();
   const [isSwSupported] = useState<boolean>(
     () => typeof navigator !== 'undefined' && 'serviceWorker' in navigator
   );
-  const [isSwActive, setIsSwActive] = useState<boolean>(() =>
-    typeof navigator !== 'undefined' &&
-    'serviceWorker' in navigator &&
-    Boolean(navigator.serviceWorker.controller)
-  );
+  const [isSwActive, setIsSwActive] = useState<boolean>(() => {
+    if (nativeApp) return true;
+    return (
+      typeof navigator !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      Boolean(navigator.serviceWorker.controller)
+    );
+  });
   const [swError, setSwError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Native Capacitor APK bundles all static assets directly inside the app package
+    if (nativeApp) {
+      setIsSwActive(true);
+      return;
+    }
+
     if (!isSwSupported) return;
 
     let mounted = true;
@@ -53,7 +72,6 @@ export function useServiceWorkerReadiness() {
           scope: '/',
         });
 
-        // If a worker is already active, reflect immediately once ready
         if (registration.active && navigator.serviceWorker.controller) {
           updateControllerState();
         }
@@ -72,7 +90,11 @@ export function useServiceWorkerReadiness() {
         updateControllerState();
       } catch (err) {
         if (mounted) {
-          setSwError(err instanceof Error ? err.message : 'Gagal mendaftarkan Service Worker');
+          setSwError(
+            err instanceof Error
+              ? err.message
+              : 'Gagal mendaftarkan Service Worker'
+          );
         }
       }
     };
@@ -82,22 +104,26 @@ export function useServiceWorkerReadiness() {
 
     return () => {
       mounted = false;
-      navigator.serviceWorker.removeEventListener('controllerchange', updateControllerState);
+      navigator.serviceWorker.removeEventListener(
+        'controllerchange',
+        updateControllerState
+      );
     };
-  }, [isSwSupported]);
+  }, [isSwSupported, nativeApp]);
 
-  return { isSwSupported, isSwActive, swError };
+  return { isSwSupported, isSwActive, isNativeApp: nativeApp, swError };
 }
 
 export function usePWAInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
-    null
-  );
-  const [isInstalled, setIsInstalled] = useState<boolean>(false);
+  const nativeApp = isNativeMobileApp();
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState<boolean>(nativeApp);
   const [isIOS, setIsIOS] = useState<boolean>(false);
 
   useEffect(() => {
     const isStandalone =
+      nativeApp ||
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     setIsInstalled(isStandalone);
@@ -123,7 +149,7 @@ export function usePWAInstall() {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
-  }, []);
+  }, [nativeApp]);
 
   const install = useCallback(async (): Promise<boolean> => {
     if (!deferredPrompt) return false;
@@ -138,8 +164,9 @@ export function usePWAInstall() {
   }, [deferredPrompt]);
 
   return {
-    isInstallable: Boolean(deferredPrompt),
+    isInstallable: !nativeApp && Boolean(deferredPrompt),
     isInstalled,
+    isNativeApp: nativeApp,
     isIOS,
     install,
   };

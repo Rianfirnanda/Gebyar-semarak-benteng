@@ -122,9 +122,6 @@ export function exportAllRecordsToCsv(
 
   // Add UTF-8 BOM for clean rendering in Excel / WPS / Sheets on mobile devices
   const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-
   const now = new Date();
   const stamp = [
     now.getFullYear(),
@@ -134,10 +131,37 @@ export function exportAllRecordsToCsv(
     String(now.getHours()).padStart(2, '0'),
     String(now.getMinutes()).padStart(2, '0'),
   ].join('');
+  const filename = `backup-umkm-benteng-${stamp}.csv`;
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
 
+  // On mobile WebView / Capacitor, prefer native file share sheet if supported
+  try {
+    const nav = window.navigator as Navigator & {
+      canShare?: (data: ShareData) => boolean;
+    };
+    if (typeof File !== 'undefined' && nav.share && nav.canShare) {
+      const file = new File([blob], filename, { type: 'text/csv;charset=utf-8' });
+      if (nav.canShare({ files: [file] })) {
+        void nav
+          .share({
+            title: 'Backup Data UMKM Bengkulu Tengah',
+            text: `Cadangan data pelaku usaha (${combined.length} data).`,
+            files: [file],
+          })
+          .catch(() => {
+            // User canceled share dialog
+          });
+        return combined.length;
+      }
+    }
+  } catch {
+    // Fall back to direct anchor download below
+  }
+
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `backup-umkm-benteng-${stamp}.csv`;
+  link.download = filename;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

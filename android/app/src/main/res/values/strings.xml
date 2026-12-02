@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">UMKM Benteng</string>
+    <string name="title_activity_main">UMKM Benteng</string>
+    <string name="package_name">id.bengkulutengah.umkm.semarak</string>
+    <string name="custom_url_scheme">id.bengkulutengah.umkm.semarak</string>
+</resources>
