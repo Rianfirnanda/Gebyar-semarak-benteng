@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D81636" />
+      <stop offset="100%" stop-color="#A60C25" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgRed)" />
+  <!-- Merah Putih Ribbon Band -->
+  <path d="M96 340 L416 340 L416 376 C416 394 402 408 384 408 L128 408 C110 408 96 394 96 376 Z" fill="#FFFFFF" />
+  <!-- Storefront / UMKM Emblem -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M132 224 L152 140 L360 140 L380 224" fill="#FFFFFF" fill-opacity="0.14" />
+    <path d="M132 224 C132 252 154 270 178 270 C202 270 220 252 220 224 C220 252 238 270 256 270 C274 270 292 252 292 224 C292 252 310 270 334 270 C358 270 380 252 380 224" />
+    <path d="M164 268 L164 340" />
+    <path d="M348 268 L348 340" />
+    <rect x="228" y="284" width="56" height="56" rx="6" fill="#FFFFFF" />
+  </g>
+  <!-- Red accent stripe inside white footer band -->
+  <rect x="196" y="366" width="120" height="16" rx="8" fill="#C8102E" />
+</svg>
